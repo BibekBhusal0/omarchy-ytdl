@@ -109,23 +109,25 @@ Item {
   function killProc(proc) {
     try {
       proc.signal(9);
-    } catch (e) {
-    }
+    } catch (e) {}
     proc.running = false;
   }
 
   function loadPersistedState() {
     if (readProc.running)
       return;
-    root.readQueue = [{
+    root.readQueue = [
+      {
         "kind": "config",
         "path": root.configPath,
         "max": root.maxConfigBytes
-      }, {
+      },
+      {
         "kind": "history",
         "path": root.historyPath,
         "max": root.maxHistoryBytes
-      }];
+      }
+    ];
     root.nextRead();
   }
 
@@ -166,8 +168,7 @@ Item {
         root.history = root.historyFromJSON(parsed);
         root.historyUpdated();
       }
-    } catch (e) {
-    }
+    } catch (e) {}
   }
   property var fileConfig: ({})
   function parseFileConfig(raw) {
@@ -347,15 +348,15 @@ Item {
     for (var i = 0; i < history.length; i++) {
       var h = history[i];
       out.push({
-          "dwnId": h.dwnId,
-          "url": h.url,
-          "title": h.title,
-          "status": h.status,
-          "filepath": h.filepath,
-          "error": h.error,
-          "downloadType": h._downloadType || "",
-          "labelPrefix": h._labelPrefix || ""
-        });
+        "dwnId": h.dwnId,
+        "url": h.url,
+        "title": h.title,
+        "status": h.status,
+        "filepath": h.filepath,
+        "error": h.error,
+        "downloadType": h._downloadType || "",
+        "labelPrefix": h._labelPrefix || ""
+      });
     }
     return JSON.stringify(out);
   }
@@ -918,31 +919,30 @@ Item {
       pruneProc.overflowed = false;
       if (!text)
         return;
-        try {
-          var missing = JSON.parse(text);
-          if (!Array.isArray(missing) || missing.length === 0)
-            return;
-          var missingMap = {};
-          for (var i = 0; i < missing.length; i++)
-            missingMap[missing[i]] = true;
-          var pruned = [];
-          var changed = false;
-          for (var j = 0; j < root.history.length; j++) {
-            var it = root.history[j];
-            if (it.filepath && missingMap[it.filepath]) {
-              changed = true;
-              continue;
-            }
-            pruned.push(it);
+      try {
+        var missing = JSON.parse(text);
+        if (!Array.isArray(missing) || missing.length === 0)
+          return;
+        var missingMap = {};
+        for (var i = 0; i < missing.length; i++)
+          missingMap[missing[i]] = true;
+        var pruned = [];
+        var changed = false;
+        for (var j = 0; j < root.history.length; j++) {
+          var it = root.history[j];
+          if (it.filepath && missingMap[it.filepath]) {
+            changed = true;
+            continue;
           }
-          if (changed) {
-            root.history = pruned;
-            root.persistHistory();
-            root.historyUpdated();
-          }
-        } catch (e) {
+          pruned.push(it);
         }
-      }
+        if (changed) {
+          root.history = pruned;
+          root.persistHistory();
+          root.historyUpdated();
+        }
+      } catch (e) {}
+    }
   }
 
   function removeById(arr, id) {
@@ -1041,9 +1041,9 @@ Item {
       var cleanPath = full.replace(/\.f\d+(-\d+)?(\.[^.]+)$/, "$2");
       var fname = cleanPath.replace(/^.*\//, "").replace(/\.[^.]+$/, "");
       root.updateDownload(id, {
-          "title": fname,
-          "filepath": cleanPath
-        });
+        "title": fname,
+        "filepath": cleanPath
+      });
       return;
     }
     var alreadyMatch = line.match(/\[download\]\s+(.+?)\s+has already been downloaded/);
@@ -1052,10 +1052,10 @@ Item {
       var cleanPath2 = afull.replace(/\.f\d+(-\d+)?(\.[^.]+)$/, "$2");
       var aname = cleanPath2.replace(/^.*\//, "").replace(/\.[^.]+$/, "");
       root.updateDownload(id, {
-          "title": aname,
-          "filepath": cleanPath2,
-          "progress": 100
-        });
+        "title": aname,
+        "filepath": cleanPath2,
+        "progress": 100
+      });
       return;
     }
     var extractMatch = line.match(/\[ExtractAudio\]\s+Destination:\s+(.+)/);
@@ -1064,31 +1064,31 @@ Item {
       var cleanPath3 = efull.replace(/\.f\d+(-\d+)?(\.[^.]+)$/, "$2");
       var ename = cleanPath3.replace(/^.*\//, "").replace(/\.[^.]+$/, "");
       root.updateDownload(id, {
-          "title": ename,
-          "filepath": cleanPath3
-        });
+        "title": ename,
+        "filepath": cleanPath3
+      });
       return;
     }
     var pctMatch = line.match(/\[download\]\s+([\d.]+)%\s+of\s+~?\s*([\d.]+\S+)\s+at\s+([\d.]+\S+)\s+ETA\s+([\d:]+)/);
     if (pctMatch) {
       root.updateDownload(id, {
-          "progress": parseFloat(pctMatch[1]),
-          "speed": pctMatch[3],
-          "eta": pctMatch[4]
-        });
+        "progress": parseFloat(pctMatch[1]),
+        "speed": pctMatch[3],
+        "eta": pctMatch[4]
+      });
       return;
     }
     var pctMatchSimple = line.match(/\[download\]\s+([\d.]+)%/);
     if (pctMatchSimple) {
       root.updateDownload(id, {
-          "progress": parseFloat(pctMatchSimple[1])
-        });
+        "progress": parseFloat(pctMatchSimple[1])
+      });
       return;
     }
     if (line.indexOf("ERROR") !== -1) {
       root.updateDownload(id, {
-          "error": line.replace(/^ERROR:\s*/, "")
-        });
+        "error": line.replace(/^ERROR:\s*/, "")
+      });
     }
   }
 
@@ -1124,8 +1124,8 @@ Item {
       titleProc.overflowed = false;
       if (title && titleProc.targetId !== -1 && titleProc.targetId === titleProc._fetchId) {
         root.updateDownload(titleProc.targetId, {
-            "title": title
-          });
+          "title": title
+        });
       }
       titleProc.targetId = -1;
       titleProc._fetchId = -1;
@@ -1150,9 +1150,9 @@ Item {
         return;
     }
     _titleQueue.push({
-        "id": id,
-        "url": url
-      });
+      "id": id,
+      "url": url
+    });
     root._pumpTitle();
   }
 
@@ -1244,16 +1244,15 @@ Item {
               var it = parsed[i] || {};
               if (it.url) {
                 items.push({
-                    "url": it.url,
-                    "title": it.title || "",
-                    "quality": root._playlistQuality,
-                    "playlistTitle": it.playlistTitle || ""
-                  });
+                  "url": it.url,
+                  "title": it.title || "",
+                  "quality": root._playlistQuality,
+                  "playlistTitle": it.playlistTitle || ""
+                });
               }
             }
           }
-        } catch (e) {
-        }
+        } catch (e) {}
       }
       if (items.length === 0) {
         // Resolution failed; surface the error on the placeholder entry.
@@ -1313,8 +1312,8 @@ Item {
         for (var i = 0; i < errLines.length; i++) {
           if (errLines[i].indexOf("ERROR") !== -1) {
             root.updateDownload(downloadId, {
-                "error": errLines[i].replace(/^ERROR:\s*/, "")
-              });
+              "error": errLines[i].replace(/^ERROR:\s*/, "")
+            });
             break;
           }
         }
@@ -1351,8 +1350,8 @@ Item {
         for (var i = 0; i < errLines.length; i++) {
           if (errLines[i].indexOf("ERROR") !== -1) {
             root.updateDownload(downloadId, {
-                "error": errLines[i].replace(/^ERROR:\s*/, "")
-              });
+              "error": errLines[i].replace(/^ERROR:\s*/, "")
+            });
             break;
           }
         }
@@ -1388,8 +1387,8 @@ Item {
         for (var i = 0; i < errLines.length; i++) {
           if (errLines[i].indexOf("ERROR") !== -1) {
             root.updateDownload(downloadId, {
-                "error": errLines[i].replace(/^ERROR:\s*/, "")
-              });
+              "error": errLines[i].replace(/^ERROR:\s*/, "")
+            });
             break;
           }
         }
@@ -1521,8 +1520,7 @@ Item {
               root.detectedTitle = obj.title || "";
               return;
             }
-          } catch (e) {
-          }
+          } catch (e) {}
         }
       }
     }
@@ -1592,10 +1590,10 @@ Item {
     }
     function status(): string {
       return JSON.stringify({
-          "downloads": root.downloadCount,
-          "active": root.activeCount,
-          "queued": root.queuedCount
-        });
+        "downloads": root.downloadCount,
+        "active": root.activeCount,
+        "queued": root.queuedCount
+      });
     }
     function cancelAll(): void {
       root.cancelAll();
@@ -1604,9 +1602,9 @@ Item {
     function autoDownload(): string {
       Quickshell.execDetached([autoDownloadScriptPath]);
       return JSON.stringify({
-          "status": "started",
-          "message": "Auto-download triggered"
-        });
+        "status": "started",
+        "message": "Auto-download triggered"
+      });
     }
     function open(): string {
       root.openPanelRequested();
@@ -1622,16 +1620,16 @@ Item {
     }
     function settings(): string {
       return JSON.stringify({
-          "defaultDownloadType": root.defaultDownloadType,
-          "quality": root.selectedQuality,
-          "downloadTranscripts": root.downloadTranscripts,
-          "transcriptLanguages": root.transcriptLanguages,
-          "playlistInSeparateFolder": root.playlistInSeparateFolder,
-          "downloadLocation": root.downloadLocation,
-          "cookiesBrowser": root.cookiesBrowser,
-          "extraArgs": root.extraArgs,
-          "enableHistory": root.enableHistory
-        });
+        "defaultDownloadType": root.defaultDownloadType,
+        "quality": root.selectedQuality,
+        "downloadTranscripts": root.downloadTranscripts,
+        "transcriptLanguages": root.transcriptLanguages,
+        "playlistInSeparateFolder": root.playlistInSeparateFolder,
+        "downloadLocation": root.downloadLocation,
+        "cookiesBrowser": root.cookiesBrowser,
+        "extraArgs": root.extraArgs,
+        "enableHistory": root.enableHistory
+      });
     }
 
     // Set one setting over IPC and persist it to shell.json. Values arrive as
@@ -1648,8 +1646,8 @@ Item {
       var bools = ["downloadTranscripts", "playlistInSeparateFolder", "enableHistory"];
       if (enums[key] !== undefined && enums[key].indexOf(String(value)) === -1)
         return JSON.stringify({
-            "error": "invalid value for " + key + " (expected one of: " + enums[key].join(", ") + ")"
-          });
+          "error": "invalid value for " + key + " (expected one of: " + enums[key].join(", ") + ")"
+        });
       if (bools.indexOf(key) !== -1)
         value = (value === "true" || value === "1" || value === "yes") ? "true" : "false";
       // defaultQuality is the persisted alias of the live selection.
@@ -1657,40 +1655,40 @@ Item {
         key = "selectedQuality";
       if (!root.hasOwnProperty(key))
         return JSON.stringify({
-            "error": "unknown key: " + key
-          });
+          "error": "unknown key: " + key
+        });
       root.updateSetting(key, bools.indexOf(key) !== -1 ? (value === "true") : String(value));
       return this.settings();
     }
     function state(): string {
       var d = root.downloads.map(function (x) {
-          return {
-            "id": x.dwnId,
-            "url": x.url,
-            "title": x.displayTitle,
-            "type": x._downloadType,
-            "status": x.status,
-            "progress": x.progress,
-            "speed": x.speed,
-            "eta": x.eta,
-            "filepath": x.filepath
-          };
-        });
+        return {
+          "id": x.dwnId,
+          "url": x.url,
+          "title": x.displayTitle,
+          "type": x._downloadType,
+          "status": x.status,
+          "progress": x.progress,
+          "speed": x.speed,
+          "eta": x.eta,
+          "filepath": x.filepath
+        };
+      });
       var h = root.history.map(function (x) {
-          return {
-            "id": x.dwnId,
-            "url": x.url,
-            "title": x.displayTitle,
-            "type": x._downloadType,
-            "status": x.status,
-            "filepath": x.filepath,
-            "error": x.error
-          };
-        });
+        return {
+          "id": x.dwnId,
+          "url": x.url,
+          "title": x.displayTitle,
+          "type": x._downloadType,
+          "status": x.status,
+          "filepath": x.filepath,
+          "error": x.error
+        };
+      });
       return JSON.stringify({
-          "downloads": d,
-          "history": h
-        });
+        "downloads": d,
+        "history": h
+      });
     }
   }
 

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // Labeled, scrollable settings view for the downloader.
@@ -15,8 +16,8 @@ Flickable {
   boundsBehavior: Flickable.StopAtBounds
 
   property var ytdlService: null
-  property color foreground: Color.popups.text
-  property color activeColor: Color.accent
+  property color foreground: Commons.Color.popups.text
+  property color activeColor: Commons.Color.accent
   property string fontFamily: Style.font.family
 
   property bool cursorActive: false
@@ -53,13 +54,13 @@ Flickable {
       return;
     var fetch = primary ? ytdlService.readPrimaryText : ytdlService.readClipboardText;
     fetch(function (text) {
-        if (text) {
-          var clean = String(text).replace(/[\r\n]+/g, "");
-          var pos = field.cursorPosition;
-          field.text = field.text.slice(0, pos) + clean + field.text.slice(pos);
-          field.cursorPosition = pos + clean.length;
-        }
-      });
+      if (text) {
+        var clean = String(text).replace(/[\r\n]+/g, "");
+        var pos = field.cursorPosition;
+        field.text = field.text.slice(0, pos) + clean + field.text.slice(pos);
+        field.cursorPosition = pos + clean.length;
+      }
+    });
   }
 
   // Return the ordered list of visible settings controls for keyboard cursor indexing.
@@ -169,16 +170,20 @@ Flickable {
       width: parent.width
       label: "Download Type"
       value: ytdlService ? ytdlService.defaultDownloadType : "video"
-      options: [{
+      options: [
+        {
           "value": "video",
           "label": "Video"
-        }, {
+        },
+        {
           "value": "audio",
           "label": "Audio"
-        }, {
+        },
+        {
           "value": "both",
           "label": "Video & Audio"
-        }]
+        }
+      ]
       hasCursor: root.cursorActive && root.visibleItems[root.selectedIndex] === "type"
       onHovered: function (isHovered) {
         if (isHovered)
@@ -196,19 +201,24 @@ Flickable {
       width: parent.width
       label: "Video Quality"
       value: ytdlService ? ytdlService.selectedQuality : "1080p"
-      options: [{
+      options: [
+        {
           "value": "best",
           "label": "Best available"
-        }, {
+        },
+        {
           "value": "1080p",
           "label": "1080p"
-        }, {
+        },
+        {
           "value": "720p",
           "label": "720p"
-        }, {
+        },
+        {
           "value": "480p",
           "label": "480p"
-        }]
+        }
+      ]
       visible: ytdlService && ytdlService.defaultDownloadType !== "audio"
       hasCursor: root.cursorActive && root.visibleItems[root.selectedIndex] === "quality"
       onHovered: function (isHovered) {

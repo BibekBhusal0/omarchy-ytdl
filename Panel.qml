@@ -4,6 +4,7 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 Panel {
@@ -16,8 +17,8 @@ Panel {
   property var ytdlService: null
   readonly property var barIdentity: hostWidget || root
 
-  readonly property color foreground: Color.popups.text
-  readonly property color activeColor: Color.accent
+  readonly property color foreground: Commons.Color.popups.text
+  readonly property color activeColor: Commons.Color.accent
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   property string inputUrl: ""
@@ -74,17 +75,17 @@ Panel {
       return;
     root._serviceWired = true;
     ytdlService.openPanelRequested.connect(function () {
-        if (!root.opened)
-          root.open();
-      });
+      if (!root.opened)
+        root.open();
+    });
     ytdlService.openSettingsRequested.connect(function (openIt) {
-        if (!root.opened)
-          root.open();
-        if (openIt && !root.settingsPanelVisible)
-          root.openSettings();
-        else if (!openIt && root.settingsPanelVisible)
-          root.closeSettings();
-      });
+      if (!root.opened)
+        root.open();
+      if (openIt && !root.settingsPanelVisible)
+        root.openSettings();
+      else if (!openIt && root.settingsPanelVisible)
+        root.closeSettings();
+    });
   }
 
   onInputUrlChanged: {
@@ -153,15 +154,15 @@ Panel {
     if (!ytdlService)
       return;
     ytdlService.checkClipboard(function (url) {
-        if (!url || ytdlService.isUrlBusy(url)) {
-          root.clipboardUrl = "";
-          return;
-        }
-        root.clipboardUrl = url;
-        root.inputUrl = url;
-        if (urlInput.text !== url)
-          urlInput.text = url;
-      });
+      if (!url || ytdlService.isUrlBusy(url)) {
+        root.clipboardUrl = "";
+        return;
+      }
+      root.clipboardUrl = url;
+      root.inputUrl = url;
+      if (urlInput.text !== url)
+        urlInput.text = url;
+    });
   }
 
   function insertBounded(field, text) {
@@ -175,18 +176,18 @@ Panel {
     if (!ytdlService)
       return;
     ytdlService.readClipboardText(function (text) {
-        if (text)
-          root.insertBounded(urlInput, text);
-      });
+      if (text)
+        root.insertBounded(urlInput, text);
+    });
   }
 
   function pastePrimary() {
     if (!ytdlService)
       return;
     ytdlService.readPrimaryText(function (text) {
-        if (text)
-          root.insertBounded(urlInput, text);
-      });
+      if (text)
+        root.insertBounded(urlInput, text);
+    });
   }
 
   function submitUrl() {
@@ -907,7 +908,7 @@ Panel {
                 iconText: "󰅙"
                 tooltipText: "Cancel all downloads"
                 foreground: root.foreground
-                hoverColor: Color.urgent
+                hoverColor: Commons.Color.urgent
                 fontFamily: root.fontFamily
                 fontSize: Style.font.bodySmall
                 hasCursor: root.cursorActive && root.focusSection === "downloads" && root.selectedIndex === 0
@@ -971,7 +972,7 @@ Panel {
                       iconText: ""
                       tooltipText: "Cancel download"
                       foreground: root.foreground
-                      hoverColor: Color.urgent
+                      hoverColor: Commons.Color.urgent
                       fontFamily: root.fontFamily
                       fontSize: Style.font.bodySmall
                       onClicked: {
@@ -993,7 +994,7 @@ Panel {
                       radius: parent.radius
                       color: root.activeColor
 
-                      Behavior on width  {
+                      Behavior on width {
                         NumberAnimation {
                           duration: 250
                           easing.type: Easing.OutCubic
@@ -1058,7 +1059,7 @@ Panel {
                 iconText: ""
                 tooltipText: "Clear queue"
                 foreground: root.foreground
-                hoverColor: Color.urgent
+                hoverColor: Commons.Color.urgent
                 fontFamily: root.fontFamily
                 fontSize: Style.font.bodySmall
                 hasCursor: root.cursorActive && root.focusSection === "queue" && root.selectedIndex === 0
@@ -1133,7 +1134,7 @@ Panel {
                     iconText: ""
                     tooltipText: "Remove from queue"
                     foreground: root.foreground
-                    hoverColor: Color.urgent
+                    hoverColor: Commons.Color.urgent
                     fontFamily: root.fontFamily
                     fontSize: Style.font.bodySmall
                     onClicked: {
@@ -1190,7 +1191,7 @@ Panel {
                 iconText: ""
                 tooltipText: "Clear history"
                 foreground: root.foreground
-                hoverColor: Color.urgent
+                hoverColor: Commons.Color.urgent
                 fontFamily: root.fontFamily
                 fontSize: Style.font.bodySmall
                 hasCursor: root.cursorActive && root.focusSection === "history" && root.selectedIndex === 0
@@ -1246,7 +1247,7 @@ Panel {
                   Text {
                     Layout.alignment: Qt.AlignVCenter
                     text: modelData.status === "done" ? "" : modelData.status === "error" ? "" : modelData.status === "cancelled" ? "󰜺" : modelData.status === "unavailable" ? "" : ""
-                    color: modelData.status === "done" ? "#4ade80" : modelData.status === "error" ? Color.urgent : Qt.darker(root.foreground, 1.4)
+                    color: modelData.status === "done" ? "#4ade80" : modelData.status === "error" ? Commons.Color.urgent : Qt.darker(root.foreground, 1.4)
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.body
                   }
@@ -1314,7 +1315,7 @@ Panel {
                       iconText: ""
                       tooltipText: "Delete file"
                       foreground: root.foreground
-                      hoverColor: Color.urgent
+                      hoverColor: Commons.Color.urgent
                       fontFamily: root.fontFamily
                       fontSize: Style.font.bodySmall
                       onClicked: {
@@ -1327,7 +1328,7 @@ Panel {
                       iconText: ""
                       tooltipText: "Remove from history"
                       foreground: root.foreground
-                      hoverColor: Color.urgent
+                      hoverColor: Commons.Color.urgent
                       fontFamily: root.fontFamily
                       fontSize: Style.font.bodySmall
                       onClicked: {
@@ -1387,16 +1388,16 @@ Panel {
           item.activeColor = root.activeColor;
           item.fontFamily = root.fontFamily;
           item.cursorActive = Qt.binding(function () {
-              return root.cursorActive && root.focusSection === "settings";
-            });
+            return root.cursorActive && root.focusSection === "settings";
+          });
           item.selectedIndex = Qt.binding(function () {
-              return root.selectedIndex;
-            });
+            return root.selectedIndex;
+          });
           item.closeRequested.connect(root.closeSettings);
           item.inputClosed.connect(root.focusPanel);
           item.cursorMoveRequested.connect(function (i) {
-              root.focusSectionAt("settings", i);
-            });
+            root.focusSectionAt("settings", i);
+          });
         }
       }
     }
